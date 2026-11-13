@@ -35,7 +35,7 @@ java -cp target/classes com.readwell.ReadWellApp path/to/beowulf.txt
 
 The file path is optional. Without it, choose option 1 in the menu and type the path.
 
-To get the book, download *Beowulf* from Project Gutenberg (<https://www.gutenberg.org/ebooks/16328>) as **Plain Text UTF-8**.
+A copy of *Beowulf* (Project Gutenberg #16328, translated by J. Lesslie Hall) is included at `src/test/resources/beowulf.txt`, so you can run `java -cp target/classes com.readwell.ReadWellApp src/test/resources/beowulf.txt`. The original is at <https://www.gutenberg.org/ebooks/16328> (**Plain Text UTF-8**).
 
 ## Using the menu
 
@@ -71,6 +71,7 @@ The tests also run automatically on GitHub Actions for every push and pull reque
 | `SearchEngineTest` | Word and phrase search (KAN-20 to KAN-22) |
 | `ReadWellAppTest` | The menu and its messages (KAN-23, KAN-24) |
 | `ErrorHandlingTest` | Unhappy paths and checking that no text is lost (KAN-27) |
+| `BeowulfAcceptanceTest` | The whole flow on the real Beowulf text in `src/test/resources/beowulf.txt` (KAN-26) |
 
 ## Project structure
 
