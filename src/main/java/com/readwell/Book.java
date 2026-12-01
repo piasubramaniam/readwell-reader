@@ -61,6 +61,33 @@ public final class Book {
 		}
 		throw new IllegalArgumentException("No section with id " + sectionId);
 	}
+	 /**
+     * Finds a section from what the reader typed: a section number such as "12",
+     * or a section name such as "XII", "xii.", "Introduction" or "chapter XII".
+     *
+     * @param input the section number or name typed by the reader
+     * @return the matching section
+     * @throws IllegalArgumentException if the input is empty or no section matches
+     */
+    public Section findSection(String input) {
+        if (input == null || input.isBlank()) {
+            throw new IllegalArgumentException("Please enter a section number or name.");
+        }
+        String key = sectionKey(input);
+        if (key.startsWith("chapter ")) {
+            key = key.substring("chapter ".length()).strip();
+        } else if (key.startsWith("section ")) {
+            key = key.substring("section ".length()).strip();
+        }
+        if (key.matches("\\d{1,9}")) {
+            return getSection(Integer.parseInt(key));
+        }
+        Section section = sectionsByName.get(key);
+        if (section == null) {
+            throw new IllegalArgumentException("No section called \"" + input.strip() + "\".");
+        }
+        return section;
+    }
 
 	/**
 	 * Returns the paragraph at a location.
