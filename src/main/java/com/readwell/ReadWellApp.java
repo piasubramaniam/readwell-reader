@@ -28,10 +28,11 @@ public class ReadWellApp {
             "1. Load a book",
             "2. Search",
             "3. List sections",
+            "4. Word frequency statistics",
             "0. Exit",
             "Choose an option: ");
 
-    static final String MSG_INVALID_CHOICE = "Invalid choice \"%s\". Please enter 1, 2, 3 or 0.";
+    static final String MSG_INVALID_CHOICE = "Invalid choice \"%s\". Please enter 1, 2, 3, 4 or 0.";
     static final String MSG_NO_BOOK = "No book loaded yet. Choose 1 to load a book first.";
     static final String MSG_EMPTY_PATH = "Please enter the path to a .txt file.";
     static final String MSG_INVALID_PATH = "That is not a valid file path: %s";
@@ -119,6 +120,7 @@ public class ReadWellApp {
                     }
                 }
                 case "3" -> listSections();
+                case "4" -> showWordFrequency();
                 case "0" -> {
                     out.println(MSG_GOODBYE);
                     return;
@@ -199,7 +201,72 @@ public class ReadWellApp {
                     + " (" + section.getParagraphs().size() + " paragraphs)");
         }
     }
+    /**
+     * Displays the most frequent words in the loaded book.
+     * Allows the user to choose a limit and exclude common words.
+     */
+    void showWordFrequency() {
+        if (book == null) {
+            out.println(MSG_NO_BOOK);
+            return;
+        }
 
+        out.print("How many words would you like to see? ");
+        String input = readLine();
+
+        if (input == null) {
+            return;
+        }
+
+        int limit;
+
+        try {
+            limit = Integer.parseInt(input.strip());
+
+            if (limit <= 0) {
+                throw new NumberFormatException();
+            }
+        } catch (NumberFormatException e) {
+            out.println("Please enter a positive whole number.");
+            return;
+        }
+
+        out.print("Ignore common words? (y/n): ");
+        String answer = readLine();
+
+        if (answer == null) {
+            return;
+        }
+
+        answer = answer.strip();
+
+        if (!answer.equalsIgnoreCase("y")
+                && !answer.equalsIgnoreCase("n")) {
+            out.println("Please enter y or n.");
+            return;
+        }
+
+        boolean ignoreCommon = answer.equalsIgnoreCase("y");
+
+        List<String> paragraphs = book.getSections().stream()
+                .flatMap(section -> section.getParagraphs().stream())
+                .map(Paragraph::getText)
+                .toList();
+
+        var results = new WordFrequency()
+                .topWords(paragraphs, limit, ignoreCommon);
+
+        if (results.isEmpty()) {
+            out.println("No matching words found.");
+            return;
+        }
+
+        out.println("Word frequency statistics:");
+
+        for (var entry : results) {
+            out.println(entry.getKey() + ": " + entry.getValue());
+        }
+    }
     /** @return the loaded book, or null if none is loaded */
     Book getBook() {
         return book;
