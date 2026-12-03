@@ -136,4 +136,23 @@ class GutenbergParserTest {
     void emptyPatternListIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new GutenbergParser(List.of()));
     }
+
+    /**
+     * Verifies that indentation, internal spacing, tabs and
+     * trailing spaces are preserved within paragraphs
+     * during parsing (KAN-17, KAN-18, KAN-62).
+     */
+    @Test
+    void preservesIndentationAndWhitespaceExactly() {
+        String expected = "    First line of verse.\n"
+                + "\tSecond line of verse.\n"
+                + "  Third  line of verse.  ";
+
+        Book parsed = parser.parse("I.\n\n" + expected);
+
+        assertEquals(1, parsed.paragraphCount());
+        assertEquals(expected,
+                parsed.getSection(1).getParagraph(1).getText());
+    }
+
 }

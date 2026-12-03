@@ -114,4 +114,74 @@ class ReadWellAppTest {
         assertFalse(app.loadBook(tempDir.resolve("missing.txt").toString()));
         assertNotNull(app.getBook());
     }
+
+
+    /**
+     * Verifies that unsupported files produce a clear error
+     * and return the user to the menu (KAN-16, KAN-23).
+     */
+    @Test
+    void unsupportedFileDisplaysClearErrorAndReturnsToMenu() throws Exception {
+        Path unsupportedFile = Files.writeString(
+                tempDir.resolve("book.pdf"), "%PDF-1.4");
+
+        String output = run("1", unsupportedFile.toString(), "0");
+
+        assertTrue(output.contains(
+                "Could not load the book: Unsupported file type"), output);
+        assertTrue(output.lastIndexOf("Choose an option: ")
+                > output.indexOf("Unsupported file type"), output);
+        assertTrue(output.contains("Goodbye!"), output);
+    }
+
+    /**
+     * Simulates an unreadable file to verify that the CLI
+     * handles loading failures without crashing (KAN-16, KAN-23).
+     */
+    @Test
+    void unreadableFileDisplaysClearErrorAndReturnsToMenu() {
+        BookLoader unreadableLoader = new BookLoader() {
+            @Override
+            public String load(Path path) throws BookLoadException {
+                throw new BookLoadException(
+                        "The file cannot be read (check its permissions): " + path);
+            }
+        };
+
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        PrintStream out = new PrintStream(
+                bytes, true, StandardCharsets.UTF_8);
+
+        BufferedReader in = new BufferedReader(
+                new StringReader("1\nunreadable.txt\n0"));
+
+        new ReadWellApp(in, out, unreadableLoader,
+                new GutenbergParser()).run();
+
+        String output = bytes.toString(StandardCharsets.UTF_8);
+
+        assertTrue(output.contains(
+                "Could not load the book: The file cannot be read"), output);
+        assertTrue(output.lastIndexOf("Choose an option: ")
+                > output.indexOf("The file cannot be read"), output);
+        assertTrue(output.contains("Goodbye!"), output);
+    }
+
+    /**
+     * Verifies that the CLI displays its core menu options
+     * and input prompt correctly (KAN-24).
+     */
+    @Test
+    void menuDisplaysAllOptionsAndPrompt() {
+        String output = run("0");
+
+        assertTrue(output.contains("=== ReadWell Reader ==="), output);
+        assertTrue(output.contains("1. Load a book"), output);
+        assertTrue(output.contains("2. Search"), output);
+        assertTrue(output.contains("3. List sections"), output);
+        assertTrue(output.contains("0. Exit"), output);
+        assertTrue(output.contains("Choose an option: "), output);
+        assertTrue(output.contains("Goodbye!"), output);
+    }
+
 }
