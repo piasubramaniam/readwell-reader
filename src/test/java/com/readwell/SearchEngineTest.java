@@ -103,4 +103,46 @@ class SearchEngineTest {
         SearchEngine other = new SearchEngine(new GutenbergParser().parse("Alpha beta.\n\nGamma ALPHA."));
         assertEquals(2, other.search("alpha").size());
     }
+
+    /**
+     * Verifies that repeated-word phrases require the correct
+     * number of consecutive occurrences (KAN-20, KAN-62).
+     */
+    @Test
+    void repeatedWordPhraseRequiresConsecutiveOccurrences() {
+        SearchEngine other = new SearchEngine(
+                new GutenbergParser().parse(
+                        "I.\n\n"
+                                + "The hall hall stood empty.\n\n"
+                                + "The hall was beside another hall.\n\n"
+                                + "The hall stood empty."));
+
+        assertEquals(List.of(new Location(1, 1)),
+                locations(other.search("hall hall")));
+
+        assertTrue(other.search("hall hall hall").isEmpty());
+    }
+
+    /**
+     * Verifies that single-word searches match complete words
+     * rather than substrings of other words (KAN-20, KAN-62).
+     */
+    @Test
+    void searchMatchesWholeWordsOnly() {
+        SearchEngine other = new SearchEngine(
+                new GutenbergParser().parse(
+                        "I.\n\n"
+                                + "The hall stood empty.\n\n"
+                                + "The halls were crowded.\n\n"
+                                + "The shallow river flowed.\n\n"
+                                + "The HALL was silent."));
+
+        assertEquals(
+                List.of(new Location(1, 1), new Location(1, 4)),
+                locations(other.search("hall")));
+
+        assertEquals(List.of(new Location(1, 2)),
+                locations(other.search("halls")));
+    }
+
 }
