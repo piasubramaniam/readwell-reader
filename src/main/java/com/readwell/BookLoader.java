@@ -17,6 +17,11 @@ import java.util.Locale;
 public class BookLoader {
 
     private static final char BYTE_ORDER_MARK = '﻿';
+    /**
+     * Creates a book loader for reading UTF-8 plain-text files.
+     */
+    public BookLoader() {
+    }
 
     /**
      * Loads the text of a UTF-8 .txt file.

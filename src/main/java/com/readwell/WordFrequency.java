@@ -1,4 +1,3 @@
-
 package com.readwell;
 
 import java.util.HashMap;
@@ -29,12 +28,22 @@ public class WordFrequency {
 	        Pattern.compile("\\p{L}+(?:['’]\\p{L}+)*");
 
     /**
+     * Creates a word frequency analyser for calculating
+     * word occurrences in supplied text.
+     */
+    public WordFrequency() {
+    }
+
+    /**
      * Returns the most frequent words in the supplied text.
+     * Words are counted without regard to case and sorted
+     * by descending frequency, with ties ordered alphabetically.
      *
      * @param paragraphs the paragraphs to analyse
      * @param limit maximum number of results
      * @param ignoreCommon whether to exclude common words
      * @return words and their counts in frequency order
+     * @throws IllegalArgumentException if the limit is less than one
      */
     public List<Map.Entry<String, Integer>> topWords(
             List<String> paragraphs, int limit,

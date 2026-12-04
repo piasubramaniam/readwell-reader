@@ -23,17 +23,29 @@ public final class Paragraph {
         this.text = Objects.requireNonNull(text, "text");
     }
 
-    /** @return where this paragraph sits in the book */
+    /**
+     * Returns the location of this paragraph within the book.
+     *
+     * @return where this paragraph sits in the book
+     */
     public Location getLocation() {
         return location;
     }
 
-    /** @return the paragraph ID within its section (1-based) */
+    /**
+     * Returns the paragraph's identifier within its section.
+     *
+     * @return the paragraph ID within its section (1-based)
+     */
     public int getId() {
         return location.paragraphId();
     }
 
-    /** @return the paragraph text, exactly as in the source */
+    /**
+     * Returns the original text of this paragraph.
+     *
+     * @return the paragraph text, exactly as in the source
+     */
     public String getText() {
         return text;
     }
