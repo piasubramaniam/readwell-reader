@@ -167,4 +167,33 @@ class BeowulfAcceptanceTest {
         assertTrue(output.contains("[Section 3 (III.), Paragraph 1]"), output);
         assertTrue(output.contains("No results found for \"smartphone\""), output);
     }
+
+    /**
+     * Verifies that every section and paragraph in Beowulf
+     * can be retrieved by its location (KAN-19, KAN-62).
+     */
+    @Test
+    void everyParagraphIsRetrievableByLocation() {
+        int verifiedParagraphs = 0;
+
+        for (Section section : book.getSections()) {
+            assertEquals(section, book.getSection(section.getId()));
+
+            for (int i = 0; i < section.getParagraphs().size(); i++) {
+                Paragraph expected = section.getParagraphs().get(i);
+                Location location = new Location(section.getId(), i + 1);
+
+                Paragraph actual = book.getParagraph(location);
+
+                assertEquals(expected.getText(), actual.getText(),
+                        "Incorrect paragraph at " + location);
+
+                verifiedParagraphs++;
+            }
+        }
+
+        assertTrue(verifiedParagraphs > 0);
+        assertEquals(book.paragraphCount(), verifiedParagraphs);
+    }
+
 }
