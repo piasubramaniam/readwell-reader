@@ -42,17 +42,29 @@ public final class Section {
         return paragraph;
     }
 
-    /** @return the section ID (0 = introduction) */
+    /**
+     * Returns the unique identifier of this section.
+     *
+     * @return the section ID (0 = introduction)
+     */
     public int getId() {
         return id;
     }
 
-    /** @return the section heading */
+    /**
+     * Returns the heading of this section.
+     *
+     * @return the section heading
+     */
     public String getTitle() {
         return title;
     }
 
-    /** @return the paragraphs in order (read-only) */
+    /**
+     * Returns the paragraphs belonging to this section.
+     *
+     * @return the paragraphs in order (read-only)
+     */
     public List<Paragraph> getParagraphs() {
         return Collections.unmodifiableList(paragraphs);
     }

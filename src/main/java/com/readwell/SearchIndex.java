@@ -88,14 +88,22 @@ public class SearchIndex {
     }
 
     /**
+     * Checks whether a word appears anywhere in the indexed book.
+     *
      * @param word a single word
      * @return true if the word appears anywhere in the book
+     * @throws IllegalArgumentException if the input does not
+     *         normalise to exactly one word
      */
     public boolean contains(String word) {
         return !lookup(word).isEmpty();
     }
 
-    /** @return the number of different words in the index */
+    /**
+     * Returns the number of distinct words stored in the index.
+     *
+     * @return the number of different words in the index
+     */
     public int size() {
         return index.size();
     }

@@ -36,12 +36,20 @@ public final class Book {
 
 	}
 
-	/** @return the book title */
+	/**
+	 * Returns the title of the parsed book.
+	 *
+	 * @return the book title
+	 */
 	public String getTitle() {
 		return title;
 	}
 
-	/** @return the sections in reading order (read-only) */
+	/**
+	 * Returns all sections of the book in reading order.
+	 *
+	 * @return the sections in reading order (read-only)
+	 */
 	public List<Section> getSections() {
 		return Collections.unmodifiableList(sections);
 	}
@@ -99,7 +107,11 @@ public final class Book {
 		return getSection(location.sectionId()).getParagraph(location.paragraphId());
 	}
 
-	/** @return the total number of paragraphs in all sections */
+	/**
+	 * Counts the paragraphs across all sections of the book.
+	 *
+	 * @return the total number of paragraphs in all sections
+	 */
 	public int paragraphCount() {
 		int count = 0;
 		for (Section section : sections) {

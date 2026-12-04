@@ -28,8 +28,11 @@ public class SearchEngine {
     private final SearchIndex index;
 
     /**
+     * Creates a search engine using a parsed book and its existing index.
+     *
      * @param book  the parsed book
      * @param index the index built for that book
+     * @throws NullPointerException if the book or index is null
      */
     public SearchEngine(Book book, SearchIndex index) {
         this.book = Objects.requireNonNull(book, "book");
