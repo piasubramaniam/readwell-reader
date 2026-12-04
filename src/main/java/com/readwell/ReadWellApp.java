@@ -12,7 +12,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The command-line menu: load a book, search it, list its sections, exit (KAN-24).
+ * The command-line menu: load a book, search it, list its sections, show word
+ * frequency statistics, go to a section, exit (KAN-24, KAN-39, KAN-51).
  *
  * <p>Every error ends in a clear message and returns to the menu instead of
  * crashing: invalid menu choices, searching before a book is loaded, empty
@@ -29,10 +30,11 @@ public class ReadWellApp {
             "2. Search",
             "3. List sections",
             "4. Word frequency statistics",
+            "5. Go to section",
             "0. Exit",
             "Choose an option: ");
 
-    static final String MSG_INVALID_CHOICE = "Invalid choice \"%s\". Please enter 1, 2, 3, 4 or 0.";
+    static final String MSG_INVALID_CHOICE = "Invalid choice \"%s\". Please enter 1, 2, 3, 4, 5 or 0.";
     static final String MSG_NO_BOOK = "No book loaded yet. Choose 1 to load a book first.";
     static final String MSG_EMPTY_PATH = "Please enter the path to a .txt file.";
     static final String MSG_INVALID_PATH = "That is not a valid file path: %s";
@@ -42,6 +44,7 @@ public class ReadWellApp {
     static final String MSG_NO_RESULTS = "No results found for \"%s\". Check the spelling or try fewer words.";
     static final String MSG_RESULTS = "%d result(s) for \"%s\":";
     static final String MSG_GOODBYE = "Goodbye!";
+    static final String MSG_SECTION_HINT = "Choose 3 to see all sections.";
 
     private final BufferedReader in;
     private final PrintStream out;
@@ -121,6 +124,17 @@ public class ReadWellApp {
                 }
                 case "3" -> listSections();
                 case "4" -> showWordFrequency();
+                case "5" -> {
+                    if (book == null) {
+                        out.println(MSG_NO_BOOK);
+                    } else {
+                        out.print("Section number or name (e.g. 12 or XII): ");
+                        String input = readLine();
+                        if (input != null) {
+                            goToSection(input);
+                        }
+                    }
+                }
                 case "0" -> {
                     out.println(MSG_GOODBYE);
                     return;
@@ -267,6 +281,31 @@ public class ReadWellApp {
             out.println(entry.getKey() + ": " + entry.getValue());
         }
     }
+    
+    /**
+     * Finds a section by number or name and prints its paragraphs (KAN-51).
+     * Prints a clear message if no section matches.
+     *
+     * @param input the section number or name the user typed
+     */
+    void goToSection(String input) {
+        if (book == null) {
+            out.println(MSG_NO_BOOK);
+            return;
+        }
+        try {
+            Section section = book.findSection(input);
+            out.println("Section " + section.getId() + ": " + section.getTitle());
+            for (Paragraph paragraph : section.getParagraphs()) {
+                out.println();
+                out.println(paragraph.getText());
+            }
+        } catch (IllegalArgumentException e) {
+            out.println(e.getMessage());
+            out.println(MSG_SECTION_HINT);
+        }
+    }
+    
     /** @return the loaded book, or null if none is loaded */
     Book getBook() {
         return book;
